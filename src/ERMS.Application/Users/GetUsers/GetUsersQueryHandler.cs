@@ -20,9 +20,10 @@ namespace ERMS.Application.Users.GetUsers
         public async Task<Result<GetUsersResponse>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
         {
             var page = request.Page < 1 ? 1 : request.Page;
-            var pageSize = request.Page is < 1 or > 100 ? 10 : request.PageSize;
+            var pageSize = request.PageSize is < 1 or > 100 ? 10 : request.PageSize;
+            var search = request.search;
 
-            var result = await _userReadRepository.GetPagedAsync(page, pageSize, cancellationToken);
+            var result = await _userReadRepository.GetPagedAsync(page, pageSize, search, cancellationToken);
 
 
             var items = result.Users
