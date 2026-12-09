@@ -250,16 +250,25 @@ Npgsql
 PostgreSQL
 ```
 
-EF Core migrations are stored in:
+EF Core migrations are stored in `src/ERMS.Infrastructure/Persistence/Migrations`.
+Run migration commands from the repository root. Stop the API (including IIS Express) first if its build output is locked.
 
-```text
-ERMS.Infrastructure/Migrations
+Create the initial migration:
+
+```powershell
+dotnet ef migrations add InitialCreate --project src\ERMS.Infrastructure\ERMS.Infrastructure.csproj --startup-project src\ERMS.Api\ERMS.Api.csproj --context ApplicationDbContext --output-dir Persistence\Migrations
 ```
 
-Initial migration:
+For subsequent schema changes, replace `AddYourMigrationName` with a descriptive migration name:
 
-```text
-InitialCreate
+```powershell
+dotnet ef migrations add AddYourMigrationName --project src\ERMS.Infrastructure\ERMS.Infrastructure.csproj --startup-project src\ERMS.Api\ERMS.Api.csproj --context ApplicationDbContext --output-dir Persistence\Migrations
+```
+
+Apply pending migrations to the database configured by the API's `DefaultConnection`:
+
+```powershell
+dotnet ef database update --project src\ERMS.Infrastructure\ERMS.Infrastructure.csproj --startup-project src\ERMS.Api\ERMS.Api.csproj --context ApplicationDbContext
 ```
 
 ## Cross-Cutting Concerns

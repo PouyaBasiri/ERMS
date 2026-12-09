@@ -52,9 +52,21 @@ namespace ERMS.Infrastructure.Repositories
             throw new NotImplementedException();
         }
 
-        public async Task<(IReadOnlyList<User> Users, int TotalCount)> GetPagedAsync(int page, int pageSize, CancellationToken cancellationToken = default)
+        public async Task<(IReadOnlyList<User> Users, int TotalCount)> GetPagedAsync(int page, int pageSize, string? search = null, CancellationToken cancellationToken = default)
         {
-            var query = _context.Users.AsNoTracking().OrderBy(user => user.Id);
+            var query = _context.Users.AsNoTracking().AsQueryable();
+            //var query = _context.Users.AsNoTracking().OrderBy(user => user.Id);
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var searchTerm = search.Trim();
+
+                query = query.Where(user =>
+                    user.FullName.FirstName.Contains(searchTerm) || user.FullName.LastName.Contains(searchTerm));
+            }
+
+            query = query.OrderBy(user => user.Id);
+
 
             var totalCount = await query.CountAsync(cancellationToken);
 
